@@ -1,0 +1,1378 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Study Tracker - Aplikasi Belajar Kreatif</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#f0f4f8',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                            950: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts (Inter & Poppins) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, h4, .font-poppins {
+            font-family: 'Poppins', sans-serif;
+        }
+        /* Animasi Kustom */
+        .glow-effect {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
+        }
+        /* Mode Print Khusus PDF */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printArea, #printArea * {
+                visibility: visible;
+            }
+            #printArea {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                background: white !important;
+                color: black !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 dark:bg-navy-950 text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-300">
+
+    <!-- CONTAINER UTAMA LOGIN (Akan disembunyikan jika sudah login) -->
+    <div id="loginSection" class="flex flex-col items-center justify-center min-h-screen p-4">
+        <div class="bg-white dark:bg-slate-900 p-8 rounded-2xl shadow-xl w-full max-w-md border border-slate-100 dark:border-slate-800 transition-all transform hover:scale-[1.01]">
+            <div class="flex justify-center mb-4">
+                <div class="p-3 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-full">
+                    <i data-lucide="brain-circuit" class="w-10 h-10 animate-pulse"></i>
+                </div>
+            </div>
+            <h1 class="text-2xl font-bold text-center text-slate-900 dark:text-white mb-2">Focus Study Tracker</h1>
+            <p class="text-sm text-center text-slate-500 dark:text-slate-400 mb-6">Mulai langkah belajarmu dengan mencatat progres secara lokal & aman.</p>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="usernameInput" class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Nama Panggilan Anda</label>
+                    <input type="text" id="usernameInput" required placeholder="Contoh: Budi, Sarah, Andi..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 text-slate-900 dark:text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+                </div>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-xl transition-all shadow-md shadow-blue-500/20 hover:shadow-blue-500/35 flex items-center justify-center gap-2">
+                    Masuk Dashboard <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </form>
+            <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-center">
+                <span class="inline-flex items-center text-xs text-emerald-600 dark:text-emerald-400 gap-1 font-medium bg-emerald-50 dark:bg-emerald-950/30 px-3 py-1.5 rounded-full">
+                    <i data-lucide="shield-check" class="w-4 h-4"></i> Privasi 100% Terjaga di Perangkat Ini
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP DASHBOARD (Disembunyikan saat belum login) -->
+    <div id="appSection" class="hidden min-h-screen flex flex-col">
+        <!-- HEADER / NAVIGATION -->
+        <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 transition-colors">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+                <!-- Logo -->
+                <div class="flex items-center gap-2">
+                    <div class="p-1.5 bg-blue-600 text-white rounded-lg">
+                        <i data-lucide="clock-4" class="w-6 h-6"></i>
+                    </div>
+                    <span class="font-poppins font-bold text-lg text-slate-950 dark:text-white tracking-tight">Focus Study Tracker</span>
+                </div>
+                
+                <!-- Fitur Kanan: Dark Mode, Nama, Log Out -->
+                <div class="flex items-center gap-3">
+                    <!-- Tema Switcher -->
+                    <button id="themeToggleBtn" class="p-2 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-all" title="Ubah Tema">
+                        <i id="themeIcon" data-lucide="sun" class="w-5 h-5"></i>
+                    </button>
+                    <!-- Profil Ringkas -->
+                    <div class="hidden sm:flex items-center gap-2 pl-3 border-l border-slate-200 dark:border-slate-800">
+                        <div class="w-8 h-8 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-sm" id="userInitial">U</div>
+                        <span class="text-sm font-medium dark:text-slate-200" id="userNameDisplay">User</span>
+                    </div>
+                    <!-- Logout Button -->
+                    <button id="logoutBtn" class="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-all" title="Keluar Akun">
+                        <i data-lucide="log-out" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- KONTEN UTAMA -->
+        <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+            
+            <!-- BARIS 1: SAMBUTAN & RINGKASAN DATA -->
+            <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Ucapan Selamat Datang -->
+                <div class="md:col-span-2 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden shadow-lg shadow-blue-500/10">
+                    <div class="relative z-10 space-y-4">
+                        <div class="inline-block bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider" id="greetingTime">Selamat Belajar</div>
+                        <h2 class="text-2xl sm:text-3xl font-poppins font-bold">Halo, <span id="welcomeName">Sobat Fokus</span>! 👋</h2>
+                        <p class="text-blue-100 max-w-md text-sm sm:text-base">"Kunci keberhasilan adalah fokus pada tujuan kita, bukan pada hambatan." Siap meningkatkan fokus belajarmu hari ini?</p>
+                        <div class="flex flex-wrap gap-4 pt-2">
+                            <span class="flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1.5 rounded-lg"><i data-lucide="zap" class="w-4 h-4"></i> Streak Hari ini: <strong id="streakCount">0</strong> Hari</span>
+                            <span class="flex items-center gap-1.5 text-xs bg-white/10 px-3 py-1.5 rounded-lg"><i data-lucide="award" class="w-4 h-4"></i> Target Harian: <strong id="targetDisplay">120</strong> Menit</span>
+                        </div>
+                    </div>
+                    <!-- Dekorasi Latar Belakang -->
+                    <div class="absolute right-0 bottom-0 opacity-10 transform translate-x-6 translate-y-6">
+                        <i data-lucide="graduation-cap" class="w-56 h-56"></i>
+                    </div>
+                </div>
+
+                <!-- Box Set Target Belajar -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-semibold text-slate-500 dark:text-slate-400">Target Belajar Harian</span>
+                            <span class="p-1.5 bg-indigo-50 dark:bg-indigo-950/40 text-indigo-600 dark:text-indigo-400 rounded-lg">
+                                <i data-lucide="target" class="w-5 h-5"></i>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="flex items-baseline gap-2">
+                                <span class="text-3xl font-bold font-poppins text-slate-900 dark:text-white" id="todayStudyTime">0</span>
+                                <span class="text-slate-500 text-sm">/ <span id="targetMinutesVal">120</span> menit selesai</span>
+                            </div>
+                            <!-- Progress Bar -->
+                            <div class="w-full bg-slate-100 dark:bg-slate-800 h-3 rounded-full mt-3 overflow-hidden">
+                                <div id="targetProgressBar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex gap-2">
+                        <input type="number" id="inputTarget" min="5" max="480" value="120" class="w-full px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                        <button id="saveTargetBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-1 shrink-0">
+                            Simpan
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BARIS 2: TIMER POMODORO & MUSIK FOKUS -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- POMODORO TIMER (Kolom Kiri & Tengah) -->
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 sm:p-8 flex flex-col items-center justify-center relative overflow-hidden shadow-sm">
+                    <!-- Status Timer Tab -->
+                    <div class="flex bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl mb-8 z-10 w-full max-w-sm">
+                        <button id="tabFocus" class="flex-1 py-2 text-center text-sm font-semibold rounded-lg transition-all bg-blue-600 text-white">
+                            💻 Fokus (25m)
+                        </button>
+                        <button id="tabBreak" class="flex-1 py-2 text-center text-sm font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100">
+                            ☕ Istirahat (5m)
+                        </button>
+                    </div>
+
+                    <!-- Pilihan Pelajaran -->
+                    <div class="w-full max-w-sm mb-6 z-10">
+                        <label for="subjectSelect" class="block text-xs font-semibold uppercase text-slate-400 tracking-wider mb-2">Pilih Mata Pelajaran:</label>
+                        <div class="flex gap-2">
+                            <select id="subjectSelect" class="flex-grow px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="Matematika">📐 Matematika</option>
+                                <option value="Sains / IPA">🧪 Sains / IPA</option>
+                                <option value="Bahasa Inggris">🔤 Bahasa Inggris</option>
+                                <option value="Sejarah / IPS">🌍 Sejarah / IPS</option>
+                                <option value="Informatika">💻 Informatika</option>
+                                <option value="Lainnya">✍️ Lainnya</option>
+                            </select>
+                            <input type="text" id="customSubjectInput" placeholder="Ketik Mapel Custom..." class="hidden flex-grow px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white text-sm outline-none focus:ring-2 focus:ring-blue-500">
+                            <button id="toggleCustomSubject" class="p-2 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg text-slate-500 dark:text-slate-400" title="Ketik mapel kustom">
+                                <i data-lucide="pencil" class="w-5 h-5"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tampilan Waktu Lingkaran Modern -->
+                    <div class="relative flex items-center justify-center my-4 z-10">
+                        <!-- Progress Lingkaran SVG -->
+                        <svg class="w-64 h-64 transform -rotate-90">
+                            <circle cx="128" cy="128" r="110" stroke-width="8" stroke="currentColor" class="text-slate-100 dark:text-slate-800" fill="transparent" />
+                            <circle id="timerProgressRing" cx="128" cy="128" r="110" stroke-width="8" stroke="currentColor" class="text-blue-600 transition-all duration-300" stroke-dasharray="691" stroke-dashoffset="0" stroke-linecap="round" fill="transparent" />
+                        </svg>
+                        
+                        <!-- Angka Timer di Tengah -->
+                        <div class="absolute flex flex-col items-center justify-center text-center">
+                            <span class="text-5xl font-bold font-poppins tracking-wider text-slate-900 dark:text-white" id="timerMinutes">25:00</span>
+                            <span class="text-xs font-semibold text-slate-400 tracking-widest uppercase mt-2" id="timerLabel">Fase Fokus</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Kontrol Timer -->
+                    <div class="flex items-center gap-4 mt-6 z-10">
+                        <!-- Reset -->
+                        <button id="resetTimerBtn" class="p-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-slate-600 dark:text-slate-300 transition-all" title="Reset Timer">
+                            <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                        </button>
+                        
+                        <!-- Play/Pause -->
+                        <button id="playPauseTimerBtn" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold text-base shadow-lg shadow-blue-500/20 hover:shadow-blue-500/40 transition-all flex items-center gap-2">
+                            <i id="playIcon" data-lucide="play" class="w-5 h-5 fill-current"></i> <span id="playText">Mulai Fokus</span>
+                        </button>
+                        
+                        <!-- Skip -->
+                        <button id="skipTimerBtn" class="p-3 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl text-slate-600 dark:text-slate-300 transition-all" title="Lewati Sesi Ini">
+                            <i data-lucide="skip-forward" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- MUSIK FOKUS SINTESIS & NOTIFIKASI (Kolom Kanan) -->
+                <div class="space-y-6 flex flex-col justify-between">
+                    <!-- Audio Generator Box -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex-grow">
+                        <div class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 mb-4">
+                            <i data-lucide="music-4" class="w-5 h-5"></i>
+                            <h3 class="font-poppins font-bold text-base text-slate-900 dark:text-white">Generator Musik Fokus</h3>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Sintesis audio gelombang otak / suara alam murni dari komputasimu tanpa kuota internet.</p>
+                        
+                        <div class="space-y-3">
+                            <!-- Binaural Beats Deep Focus -->
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="p-2 bg-indigo-100 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 rounded-lg">
+                                        <i data-lucide="waveform" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Binaural Beats</h4>
+                                        <span class="text-[10px] text-slate-400">Deep Focus Alpha Wave (10Hz)</span>
+                                    </div>
+                                </div>
+                                <button id="binauralPlayBtn" class="p-2 bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white rounded-lg transition-all">
+                                    <i data-lucide="play" class="w-4 h-4 text-slate-700 dark:text-slate-300 btn-icon-binaural"></i>
+                                </button>
+                            </div>
+
+                            <!-- Rain Simulator -->
+                            <div class="bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="p-2 bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 rounded-lg">
+                                        <i data-lucide="cloud-rain" class="w-4 h-4"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Suara Hujan Alami</h4>
+                                        <span class="text-[10px] text-slate-400">White/Pink Sound Synthesizer</span>
+                                    </div>
+                                </div>
+                                <button id="rainPlayBtn" class="p-2 bg-slate-200 dark:bg-slate-800 hover:bg-blue-600 dark:hover:bg-blue-600 hover:text-white rounded-lg transition-all">
+                                    <i data-lucide="play" class="w-4 h-4 text-slate-700 dark:text-slate-300 btn-icon-rain"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Volume Slider -->
+                        <div class="mt-6">
+                            <div class="flex justify-between text-xs font-semibold text-slate-400 mb-2">
+                                <span>Volume Suara</span>
+                                <span id="volVal">50%</span>
+                            </div>
+                            <input type="range" id="musicVolume" min="0" max="1" step="0.1" value="0.5" class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-600">
+                        </div>
+                    </div>
+
+                    <!-- Custom Alarm Sound Test -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-800 dark:text-slate-200">Tes Suara Pengingat</h4>
+                                <p class="text-xs text-slate-400">Pastikan speakermu aktif</p>
+                            </div>
+                            <button id="testAlarmBtn" class="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-blue-100 dark:hover:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5">
+                                <i data-lucide="volume-2" class="w-4 h-4"></i> Bunyikan Alarm
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- BARIS 3: STATISTIK & GRAFIK (DIAGRAM) -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Grafik Waktu Belajar Mingguan (Kolom Kiri-Tengah) -->
+                <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <h3 class="font-poppins font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="bar-chart-3" class="w-5 h-5 text-blue-600"></i> Progres Belajar Mingguan
+                        </h3>
+                        <span class="text-xs text-slate-400">Total Durasi Belajar (Menit)</span>
+                    </div>
+                    <div class="h-64 relative">
+                        <canvas id="weeklyStudyChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Pembagian Sesi Berdasarkan Mata Pelajaran (Kolom Kanan) -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+                    <div class="mb-4">
+                        <h3 class="font-poppins font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-blue-600"></i> Distribusi Pelajaran
+                        </h3>
+                        <p class="text-xs text-slate-400">Proporsi pengerjaan mata pelajaran</p>
+                    </div>
+                    <div class="h-48 relative flex items-center justify-center">
+                        <canvas id="subjectPieChart"></canvas>
+                    </div>
+                    <div id="noDataPie" class="hidden text-center text-xs text-slate-400 py-8">Belum ada data distribusi pelajaran.</div>
+                </div>
+            </section>
+
+            <!-- BARIS 4: TABEL RIWAYAT BELAJAR & EKSPOR -->
+            <section class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="font-poppins font-bold text-lg text-slate-900 dark:text-white flex items-center gap-2">
+                            <i data-lucide="history" class="w-5 h-5 text-blue-600"></i> Riwayat Belajar Lengkap
+                        </h3>
+                        <p class="text-xs text-slate-400">Seluruh riwayat sesi disimpan aman di browser masing-masing.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <!-- Reset All Data -->
+                        <button id="clearDataBtn" class="px-3.5 py-2 bg-red-50 dark:bg-red-950/30 hover:bg-red-100 text-red-600 dark:text-red-400 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i> Bersihkan Riwayat
+                        </button>
+                        <!-- Ekspor Laporan Belajar -->
+                        <button id="exportPdfBtn" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 shadow-md shadow-blue-500/10">
+                            <i data-lucide="download" class="w-4 h-4"></i> Ekspor PDF Laporan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TABEL DATA -->
+                <div class="overflow-x-auto rounded-xl border border-slate-100 dark:border-slate-800">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 dark:bg-slate-800 text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800">
+                                <th class="px-4 py-3">Tanggal</th>
+                                <th class="px-4 py-3">Mata Pelajaran</th>
+                                <th class="px-4 py-3">Fase Sesi</th>
+                                <th class="px-4 py-3 text-right">Durasi</th>
+                                <th class="px-4 py-3 text-center">Tindakan</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+                            <!-- Diisi JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="noHistoryMsg" class="hidden text-center py-10 text-slate-400 text-sm">
+                    <i data-lucide="calendar-off" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                    Belum ada riwayat belajar tercatat. Selesaikan sesi fokus pertamamu!
+                </div>
+            </section>
+
+        </main>
+
+        <!-- FOOTER -->
+        <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-6 transition-colors mt-auto">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+                <p>&copy; 2026 Focus Study Tracker. Dibuat dengan cinta untuk pelajar cerdas.</p>
+                <div class="flex gap-4">
+                    <span class="flex items-center gap-1"><i data-lucide="laptop" class="w-3.5 h-3.5"></i> Penyimpanan Lokal Aktif</span>
+                    <span class="flex items-center gap-1"><i data-lucide="music" class="w-3.5 h-3.5"></i> Binaural Synth Generator</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- NOTIFIKASI MODAL / DIALOG CUSTOM (Mengganti window.alert) -->
+    <div id="customModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl max-w-sm w-full border border-slate-200 dark:border-slate-800 text-center space-y-4 shadow-xl transform scale-95 transition-transform">
+            <div class="flex justify-center">
+                <div id="modalIconContainer" class="p-3 bg-blue-100 dark:bg-blue-900/40 text-blue-600 dark:text-blue-400 rounded-full">
+                    <i id="modalIcon" data-lucide="info" class="w-8 h-8"></i>
+                </div>
+            </div>
+            <h3 id="modalTitle" class="font-poppins font-bold text-lg text-slate-900 dark:text-white">Notifikasi</h3>
+            <p id="modalMessage" class="text-sm text-slate-500 dark:text-slate-400">Pesan notifikasi.</p>
+            <button id="modalCloseBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-xl transition-all">OK</button>
+        </div>
+    </div>
+
+    <!-- AREA PRINT TERSEMBUNYI (Optimasi Layout Print PDF) -->
+    <div id="printArea" class="hidden p-8 font-serif">
+        <h1 class="text-3xl font-bold text-center border-b-2 border-slate-900 pb-2 mb-4">LAPORAN BELAJAR - FOCUS STUDY TRACKER</h1>
+        <div class="flex justify-between text-sm mb-6">
+            <p><strong>Nama Pelajar:</strong> <span id="printName">User</span></p>
+            <p><strong>Dicetak pada:</strong> <span id="printDate">Tanggal</span></p>
+        </div>
+        <div class="mb-4">
+            <h2 class="text-xl font-bold mb-2">Ringkasan Statistik:</h2>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>Total Waktu Belajar Hari Ini: <span id="printToday">0</span> Menit</li>
+                <li>Streak Belajar Harian: <span id="printStreak">0</span> Hari</li>
+                <li>Target Belajar Harian: <span id="printTarget">120</span> Menit</li>
+            </ul>
+        </div>
+        <div>
+            <h2 class="text-xl font-bold mb-2">Tabel Riwayat Sesi Belajar Lengkap:</h2>
+            <table class="w-full text-left border-collapse border border-slate-300">
+                <thead>
+                    <tr class="bg-slate-100 border-b border-slate-300 text-xs font-bold uppercase">
+                        <th class="p-2 border border-slate-300">Tanggal</th>
+                        <th class="p-2 border border-slate-300">Mata Pelajaran</th>
+                        <th class="p-2 border border-slate-300">Fase Sesi</th>
+                        <th class="p-2 border border-slate-300 text-right">Durasi (Menit)</th>
+                    </tr>
+                </thead>
+                <tbody id="printHistoryTableBody" class="text-xs">
+                    <!-- Diisi JS -->
+                </tbody>
+            </table>
+        </div>
+        <p class="text-center text-xs mt-12 border-t pt-4 text-slate-500">"Setiap usaha kecil yang kamu lakukan hari ini adalah investasi kesuksesanmu esok hari."</p>
+    </div>
+
+    <!-- JAVASCRIPT UTAMA APLIKASI -->
+    <script>
+        // DOM ELEMENTS & GLOBAL STATE
+        const loginSection = document.getElementById('loginSection');
+        const appSection = document.getElementById('appSection');
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('usernameInput');
+        
+        const welcomeName = document.getElementById('welcomeName');
+        const userNameDisplay = document.getElementById('userNameDisplay');
+        const userInitial = document.getElementById('userInitial');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const themeIcon = document.getElementById('themeIcon');
+        const greetingTime = document.getElementById('greetingTime');
+        const streakCount = document.getElementById('streakCount');
+        const targetDisplay = document.getElementById('targetDisplay');
+        const targetMinutesVal = document.getElementById('targetMinutesVal');
+        const inputTarget = document.getElementById('inputTarget');
+        const saveTargetBtn = document.getElementById('saveTargetBtn');
+        
+        const todayStudyTime = document.getElementById('todayStudyTime');
+        const targetProgressBar = document.getElementById('targetProgressBar');
+
+        // Timer DOM
+        const tabFocus = document.getElementById('tabFocus');
+        const tabBreak = document.getElementById('tabBreak');
+        const subjectSelect = document.getElementById('subjectSelect');
+        const customSubjectInput = document.getElementById('customSubjectInput');
+        const toggleCustomSubject = document.getElementById('toggleCustomSubject');
+        const timerMinutes = document.getElementById('timerMinutes');
+        const timerLabel = document.getElementById('timerLabel');
+        const playPauseTimerBtn = document.getElementById('playPauseTimerBtn');
+        const playIcon = document.getElementById('playIcon');
+        const playText = document.getElementById('playText');
+        const resetTimerBtn = document.getElementById('resetTimerBtn');
+        const skipTimerBtn = document.getElementById('skipTimerBtn');
+        const timerProgressRing = document.getElementById('timerProgressRing');
+
+        // Audio Generator Dom
+        const binauralPlayBtn = document.getElementById('binauralPlayBtn');
+        const rainPlayBtn = document.getElementById('rainPlayBtn');
+        const musicVolume = document.getElementById('musicVolume');
+        const volVal = document.getElementById('volVal');
+        const testAlarmBtn = document.getElementById('testAlarmBtn');
+
+        // History DOM
+        const historyTableBody = document.getElementById('historyTableBody');
+        const noHistoryMsg = document.getElementById('noHistoryMsg');
+        const clearDataBtn = document.getElementById('clearDataBtn');
+        const exportPdfBtn = document.getElementById('exportPdfBtn');
+
+        // Modal Dom
+        const customModal = document.getElementById('customModal');
+        const modalIcon = document.getElementById('modalIcon');
+        const modalIconContainer = document.getElementById('modalIconContainer');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+        // Audio Synthesis States using Web Audio API
+        let audioCtx = null;
+        let binauralNodes = null;
+        let rainNodes = null;
+        let isBinauralPlaying = false;
+        let isRainPlaying = false;
+
+        // Timer States
+        let timerDuration = 25 * 60; // Default 25 menit
+        let timerRemaining = 25 * 60;
+        let timerInterval = null;
+        let isTimerRunning = false;
+        let currentTimerMode = 'fokus'; // 'fokus' atau 'istirahat'
+        let currentCustomModeInput = false;
+
+        // Chart instances
+        let weeklyChartInstance = null;
+        let subjectPieChartInstance = null;
+
+        // Core App Data (diambil dari LocalStorage)
+        let appData = {
+            username: '',
+            dailyTarget: 120, // default target harian 120 menit
+            sessions: [] // array dari { id, date, subject, duration, type }
+        };
+
+        // --- GLOBAL SETUP & INISIALISASI ---
+        window.addEventListener('load', () => {
+            initApp();
+            lucide.createIcons();
+        });
+
+        function initApp() {
+            // Cek Data User di LocalStorage
+            const storedData = localStorage.getItem('focusStudyTrackerData');
+            if (storedData) {
+                appData = JSON.parse(storedData);
+                showAppLayout();
+            } else {
+                showLoginLayout();
+            }
+
+            // Atur Tema Sesuai Setelan Browser atau LocalStorage
+            if (localStorage.getItem('theme') === 'light') {
+                document.documentElement.classList.remove('dark');
+                themeIcon.setAttribute('data-lucide', 'moon');
+            } else {
+                document.documentElement.classList.add('dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+            
+            // Set default salam waktu
+            setGreetingTime();
+        }
+
+        // --- FUNGSI TAMPILAN INTERFACES ---
+        function showLoginLayout() {
+            loginSection.classList.remove('hidden');
+            appSection.classList.add('hidden');
+        }
+
+        function showAppLayout() {
+            loginSection.classList.add('hidden');
+            appSection.classList.remove('hidden');
+            
+            // Update UI Berdasarkan Data User
+            welcomeName.textContent = appData.username;
+            userNameDisplay.textContent = appData.username;
+            userInitial.textContent = appData.username.charAt(0).toUpperCase();
+            
+            targetDisplay.textContent = appData.dailyTarget;
+            targetMinutesVal.textContent = appData.dailyTarget;
+            inputTarget.value = appData.dailyTarget;
+
+            // Muat ulang seluruh Dashboard data
+            updateDashboardStats();
+            renderHistoryTable();
+            renderCharts();
+        }
+
+        // --- SISTEM LOGIN & LOGOUT ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nickname = usernameInput.value.trim();
+            if (nickname) {
+                appData.username = nickname;
+                appData.dailyTarget = 120; // default awal
+                appData.sessions = [];
+                saveDataToLocalStorage();
+                showAppLayout();
+                showNotification('Selamat Datang!', `Halo ${nickname}, mari capai target belajarmu hari ini!`, 'brain-circuit', 'emerald');
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            if (confirm('Apakah kamu yakin ingin keluar? Akun & data lokal kamu tetap akan aman tersimpan di perangkat ini.')) {
+                loginSection.classList.remove('hidden');
+                appSection.classList.add('hidden');
+                usernameInput.value = '';
+            }
+        });
+
+        // --- DARK / LIGHT MODE CONTROLLER ---
+        themeToggleBtn.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+                themeIcon.setAttribute('data-lucide', 'moon');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+                themeIcon.setAttribute('data-lucide', 'sun');
+            }
+            lucide.createIcons();
+            // Render ulang chart agar warnanya menyesuaikan
+            renderCharts();
+        });
+
+        // --- FUNGSI SIMPAN DATA LOKAL ---
+        function saveDataToLocalStorage() {
+            localStorage.setItem('focusStudyTrackerData', JSON.stringify(appData));
+        }
+
+        // --- CUSTOM MODAL SYSTEM (Ganti alert bawaan browser agar ramah iframe) ---
+        function showNotification(title, message, iconName = 'bell', colorTheme = 'blue') {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            
+            // Atur Icon kustom
+            modalIcon.setAttribute('data-lucide', iconName);
+            
+            // Atur Warna Tema Container Icon
+            modalIconContainer.className = "p-3 rounded-full ";
+            if (colorTheme === 'emerald') {
+                modalIconContainer.classList.add('bg-emerald-100', 'dark:bg-emerald-950/40', 'text-emerald-600', 'dark:text-emerald-400');
+            } else if (colorTheme === 'red') {
+                modalIconContainer.classList.add('bg-red-100', 'dark:bg-red-950/40', 'text-red-600', 'dark:text-red-400');
+            } else if (colorTheme === 'yellow') {
+                modalIconContainer.classList.add('bg-yellow-100', 'dark:bg-yellow-950/40', 'text-yellow-600', 'dark:text-yellow-400');
+            } else {
+                modalIconContainer.classList.add('bg-blue-100', 'dark:bg-blue-900/40', 'text-blue-600', 'dark:text-blue-400');
+            }
+            
+            // Re-render icon
+            lucide.createIcons();
+            
+            // Tampilkan Modal
+            customModal.classList.remove('hidden');
+        }
+
+        modalCloseBtn.addEventListener('click', () => {
+            customModal.classList.add('hidden');
+        });
+
+        // --- MANAJEMEN STATISTIK DASHBOARD ---
+        function setGreetingTime() {
+            const hour = new Date().getHours();
+            if (hour >= 5 && hour < 11) {
+                greetingTime.textContent = 'Selamat Pagi 🌅';
+            } else if (hour >= 11 && hour < 15) {
+                greetingTime.textContent = 'Selamat Siang ☀️';
+            } else if (hour >= 15 && hour < 18) {
+                greetingTime.textContent = 'Selamat Sore 🌇';
+            } else {
+                greetingTime.textContent = 'Selamat Malam 🌌';
+            }
+        }
+
+        // Hitung total jam belajar hari ini, streak, dsb.
+        function updateDashboardStats() {
+            const todayStr = new Date().toDateString();
+            
+            // 1. Total Belajar Hari Ini (Fase Fokus saja)
+            const todayMinutes = appData.sessions
+                .filter(session => new Date(session.date).toDateString() === todayStr && session.type === 'fokus')
+                .reduce((total, session) => total + session.duration, 0);
+
+            todayStudyTime.textContent = todayMinutes;
+
+            // 2. Update Progress Bar
+            const progressPercent = Math.min((todayMinutes / appData.dailyTarget) * 100, 100);
+            targetProgressBar.style.width = `${progressPercent}%`;
+
+            // 3. Hitung Streak Harian (Belajar terus menerus di hari berbeda)
+            const streak = calculateStreak(appData.sessions);
+            streakCount.textContent = streak;
+        }
+
+        // Logic cerdas menghitung streak belajar harian berturut-turut
+        function calculateStreak(sessions) {
+            if (!sessions || sessions.length === 0) return 0;
+            
+            // Ambil semua tanggal unik yang di dalamnya ada sesi 'fokus'
+            const focusDates = [...new Set(sessions
+                .filter(s => s.type === 'fokus')
+                .map(s => new Date(s.date).toDateString())
+            )].map(d => new Date(d));
+
+            if (focusDates.length === 0) return 0;
+
+            // Urutkan tanggal dari yang terbaru
+            focusDates.sort((a, b) => b - a);
+
+            let streak = 0;
+            let expectedDate = new Date(); // Mulai cek hari ini
+            expectedDate.setHours(0, 0, 0, 0);
+
+            // Cek apakah ada sesi belajar hari ini
+            const learnedToday = focusDates.some(d => d.toDateString() === expectedDate.toDateString());
+            
+            // Jika hari ini tidak belajar, cek hari kemarin
+            if (!learnedToday) {
+                expectedDate.setDate(expectedDate.getDate() - 1);
+                const learnedYesterday = focusDates.some(d => d.toDateString() === expectedDate.toDateString());
+                if (!learnedYesterday) return 0; // Jika kemarin tidak belajar juga, streak = 0
+            }
+
+            // Loop menghitung ke belakang
+            for (let i = 0; i < focusDates.length; i++) {
+                const checkDate = new Date(expectedDate);
+                const match = focusDates.some(d => d.toDateString() === checkDate.toDateString());
+                
+                if (match) {
+                    streak++;
+                    expectedDate.setDate(expectedDate.getDate() - 1); // Geser mundur 1 hari
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        // Setel target belajar baru
+        saveTargetBtn.addEventListener('click', () => {
+            const newTarget = parseInt(inputTarget.value);
+            if (newTarget >= 5 && newTarget <= 480) {
+                appData.dailyTarget = newTarget;
+                saveDataToLocalStorage();
+                updateDashboardStats();
+                targetDisplay.textContent = newTarget;
+                targetMinutesVal.textContent = newTarget;
+                showNotification('Target Diperbarui', `Target harian barumu diset ke ${newTarget} menit.`, 'target', 'blue');
+            } else {
+                showNotification('Input Salah', 'Masukkan nilai target belajar antara 5 sampai 480 menit.', 'alert-triangle', 'yellow');
+            }
+        });
+
+        // --- SISTEM POMODORO TIMER ---
+        
+        // Pindah Tab Fokus / Istirahat
+        tabFocus.addEventListener('click', () => {
+            switchTimerMode('fokus');
+        });
+
+        tabBreak.addEventListener('click', () => {
+            switchTimerMode('istirahat');
+        });
+
+        // Mengatur tampilan kustomisasi pelajaran
+        toggleCustomSubject.addEventListener('click', () => {
+            currentCustomModeInput = !currentCustomModeInput;
+            if (currentCustomModeInput) {
+                subjectSelect.classList.add('hidden');
+                customSubjectInput.classList.remove('hidden');
+                customSubjectInput.focus();
+                toggleCustomSubject.innerHTML = '<i data-lucide="list"></i>';
+            } else {
+                subjectSelect.classList.remove('hidden');
+                customSubjectInput.classList.add('hidden');
+                toggleCustomSubject.innerHTML = '<i data-lucide="pencil"></i>';
+            }
+            lucide.createIcons();
+        });
+
+        function switchTimerMode(mode) {
+            if (isTimerRunning) {
+                const confirmSwitch = confirm('Sesi timer sedang berjalan. Apakah kamu ingin membatalkan sesi saat ini dan mengganti mode?');
+                if (!confirmSwitch) return;
+            }
+
+            resetTimerState();
+            currentTimerMode = mode;
+
+            if (mode === 'fokus') {
+                timerDuration = 25 * 60;
+                timerRemaining = 25 * 60;
+                timerLabel.textContent = "Fase Fokus";
+                
+                // Switch Tab UI
+                tabFocus.className = "flex-1 py-2 text-center text-sm font-semibold rounded-lg transition-all bg-blue-600 text-white";
+                tabBreak.className = "flex-1 py-2 text-center text-sm font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100";
+                
+                timerProgressRing.className.baseVal = "text-blue-600 transition-all duration-300";
+                playText.textContent = "Mulai Fokus";
+            } else {
+                timerDuration = 5 * 60;
+                timerRemaining = 5 * 60;
+                timerLabel.textContent = "Fase Istirahat";
+                
+                // Switch Tab UI
+                tabBreak.className = "flex-1 py-2 text-center text-sm font-semibold rounded-lg transition-all bg-emerald-600 text-white";
+                tabFocus.className = "flex-1 py-2 text-center text-sm font-semibold rounded-lg transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100";
+                
+                timerProgressRing.className.baseVal = "text-emerald-500 transition-all duration-300";
+                playText.textContent = "Mulai Istirahat";
+            }
+
+            updateTimerDisplay();
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timerRemaining / 60);
+            const seconds = timerRemaining % 60;
+            timerMinutes.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Hitung Lingkaran Progress SVG
+            const totalRingDash = 691; // Keliling lingkaran SVG (2 * pi * r => 2 * 3.14 * 110)
+            const progress = (timerRemaining / timerDuration);
+            const offset = totalRingDash * (1 - progress);
+            timerProgressRing.style.strokeDashoffset = offset;
+        }
+
+        // Start / Pause Sesi
+        playPauseTimerBtn.addEventListener('click', () => {
+            if (isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        function startTimer() {
+            isTimerRunning = true;
+            playIcon.setAttribute('data-lucide', 'pause');
+            playText.textContent = "Jeda Sesi";
+            lucide.createIcons();
+
+            timerInterval = setInterval(() => {
+                timerRemaining--;
+                updateTimerDisplay();
+
+                if (timerRemaining <= 0) {
+                    handleTimerComplete();
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            playIcon.setAttribute('data-lucide', 'play');
+            playText.textContent = currentTimerMode === 'fokus' ? "Lanjutkan Fokus" : "Lanjutkan Istirahat";
+            lucide.createIcons();
+        }
+
+        function resetTimerState() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            playIcon.setAttribute('data-lucide', 'play');
+            playText.textContent = currentTimerMode === 'fokus' ? "Mulai Fokus" : "Mulai Istirahat";
+            lucide.createIcons();
+        }
+
+        // Reset Button Action
+        resetTimerBtn.addEventListener('click', () => {
+            resetTimerState();
+            timerRemaining = timerDuration;
+            updateTimerDisplay();
+        });
+
+        // Skip Button Action
+        skipTimerBtn.addEventListener('click', () => {
+            const confirmSkip = confirm('Apakah kamu ingin melewatkan sesi ini tanpa menyimpannya?');
+            if (confirmSkip) {
+                switchTimerMode(currentTimerMode === 'fokus' ? 'istirahat' : 'fokus');
+            }
+        });
+
+        // Penyelesaian Sesi Timer
+        function handleTimerComplete() {
+            resetTimerState();
+            
+            // Dapatkan info mata pelajaran
+            let subject = 'Lainnya';
+            if (currentCustomModeInput) {
+                subject = customSubjectInput.value.trim() || 'Lainnya';
+            } else {
+                subject = subjectSelect.value;
+            }
+
+            // Durasi yang diselesaikan dalam menit
+            const sessionDurationMin = Math.round(timerDuration / 60);
+
+            // Simpan data sesi baru ke global array
+            const newSession = {
+                id: crypto.randomUUID(),
+                date: new Date().toISOString(),
+                subject: currentTimerMode === 'fokus' ? subject : '☕ Istirahat',
+                duration: sessionDurationMin,
+                type: currentTimerMode
+            };
+
+            appData.sessions.push(newSession);
+            saveDataToLocalStorage();
+
+            // Bunyikan Alarm otomatis
+            playSynthesizedAlarm();
+
+            // Tampilkan Notifikasi Selesai kustom
+            if (currentTimerMode === 'fokus') {
+                showNotification(
+                    'Kerja Bagus! 🎉', 
+                    `Sesi fokus ${sessionDurationMin} menit untuk pelajaran "${subject}" selesai! Waktunya istirahat sejenak.`,
+                    'party-popper',
+                    'emerald'
+                );
+                // Beralih otomatis ke istirahat
+                switchTimerMode('istirahat');
+            } else {
+                showNotification(
+                    'Istirahat Selesai 🚀', 
+                    'Waktu istirahat habis. Siap untuk fokus belajar lagi?',
+                    'zap',
+                    'blue'
+                );
+                // Beralih otomatis ke fokus
+                switchTimerMode('fokus');
+            }
+
+            // Refresh Dashboard & Statistik
+            updateDashboardStats();
+            renderHistoryTable();
+            renderCharts();
+        }
+
+        // --- WEB AUDIO API (GENERATOR AUDIO & MUSIK FOKUS) ---
+        // Penjelasan: Web Audio API disintesis langsung di memori browser, tidak memerlukan file eksternal .mp3 yang rawan kegagalan load/cors.
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        // 1. Sintesis Suara Binaural Beats (Gelombang Otak Fokus)
+        function toggleBinauralBeats() {
+            const ctx = getAudioContext();
+            
+            if (isBinauralPlaying) {
+                // Matikan
+                if (binauralNodes) {
+                    binauralNodes.oscL.stop();
+                    binauralNodes.oscR.stop();
+                    binauralNodes.gain.disconnect();
+                }
+                isBinauralPlaying = false;
+                document.querySelector('.btn-icon-binaural').setAttribute('data-lucide', 'play');
+                binauralPlayBtn.classList.remove('bg-blue-600', 'text-white');
+                binauralPlayBtn.classList.add('bg-slate-200', 'dark:bg-slate-800');
+            } else {
+                // Nyalakan
+                // Matikan audio binaural yang lama jika ada
+                if (binauralNodes) { try { binauralNodes.oscL.stop(); binauralNodes.oscR.stop(); } catch(e){} }
+                
+                const masterGain = ctx.createGain();
+                masterGain.gain.value = parseFloat(musicVolume.value) * 0.25; // batasi desibel agar lembut
+
+                // Buat oscillator kiri (200Hz) & kanan (210Hz) -> Menghasilkan selisih 10Hz (Alpha Wave)
+                const oscL = ctx.createOscillator();
+                const oscR = ctx.createOscillator();
+                const pannerL = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+                const pannerR = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+
+                oscL.type = 'sine';
+                oscL.frequency.setValueAtTime(200, ctx.currentTime);
+                oscR.type = 'sine';
+                oscR.frequency.setValueAtTime(210, ctx.currentTime);
+
+                if (pannerL && pannerR) {
+                    pannerL.pan.setValueAtTime(-1, ctx.currentTime);
+                    pannerR.pan.setValueAtTime(1, ctx.currentTime);
+                    oscL.connect(pannerL).connect(masterGain);
+                    oscR.connect(pannerR).connect(masterGain);
+                } else {
+                    oscL.connect(masterGain);
+                    oscR.connect(masterGain);
+                }
+
+                masterGain.connect(ctx.destination);
+                oscL.start();
+                oscR.start();
+
+                binauralNodes = { oscL, oscR, gain: masterGain };
+                isBinauralPlaying = true;
+                
+                document.querySelector('.btn-icon-binaural').setAttribute('data-lucide', 'pause');
+                binauralPlayBtn.classList.add('bg-blue-600', 'text-white');
+                binauralPlayBtn.classList.remove('bg-slate-200', 'dark:bg-slate-800');
+            }
+            lucide.createIcons();
+        }
+
+        // 2. Sintesis Suara Alam Hujan
+        function toggleRainSound() {
+            const ctx = getAudioContext();
+
+            if (isRainPlaying) {
+                // Matikan
+                if (rainNodes) {
+                    rainNodes.source.stop();
+                    rainNodes.gain.disconnect();
+                }
+                isRainPlaying = false;
+                document.querySelector('.btn-icon-rain').setAttribute('data-lucide', 'play');
+                rainPlayBtn.classList.remove('bg-blue-600', 'text-white');
+                rainPlayBtn.classList.add('bg-slate-200', 'dark:bg-slate-800');
+            } else {
+                // Nyalakan (Generate Noise Buffer)
+                const bufferSize = ctx.sampleRate * 2; // 2 detik loop
+                const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const output = noiseBuffer.getChannelData(0);
+                
+                // Pink noise generation algorithm sederhana
+                let b0, b1, b2, b3, b4, b5, b6;
+                b0 = b1 = b2 = b3 = b4 = b5 = b6 = 0.0;
+                for (let i = 0; i < bufferSize; i++) {
+                    const white = Math.random() * 2 - 1;
+                    b0 = 0.99886 * b0 + white * 0.0555179;
+                    b1 = 0.99332 * b1 + white * 0.0750759;
+                    b2 = 0.96900 * b2 + white * 0.1538520;
+                    b3 = 0.86650 * b3 + white * 0.3104856;
+                    b4 = 0.55000 * b4 + white * 0.5329522;
+                    b5 = -0.7616 * b5 - white * 0.0168980;
+                    output[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362;
+                    output[i] *= 0.11; // normalisasi amplitudo
+                    b6 = white * 0.115926;
+                }
+
+                const source = ctx.createBufferSource();
+                source.buffer = noiseBuffer;
+                source.loop = true;
+
+                // Lowpass filter agar terdengar seperti hujan lebat yang tenang di luar jendela
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(800, ctx.currentTime);
+
+                const gainNode = ctx.createGain();
+                gainNode.gain.value = parseFloat(musicVolume.value) * 1.5;
+
+                source.connect(filter).connect(gainNode).connect(ctx.destination);
+                source.start();
+
+                rainNodes = { source, gain: gainNode };
+                isRainPlaying = true;
+
+                document.querySelector('.btn-icon-rain').setAttribute('data-lucide', 'pause');
+                rainPlayBtn.classList.add('bg-blue-600', 'text-white');
+                rainPlayBtn.classList.remove('bg-slate-200', 'dark:bg-slate-800');
+            }
+            lucide.createIcons();
+        }
+
+        // 3. Sintesis Suara Alarm (Melodi Notasi Selesai Sesi)
+        function playSynthesizedAlarm() {
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                
+                // Frekuensi nada "Success" (C5 - E5 - G5 - C6)
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                
+                notes.forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + idx * 0.15);
+                    
+                    gain.gain.setValueAtTime(0.15, now + idx * 0.15);
+                    // Fade out
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.15 + 0.3);
+                    
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now + idx * 0.15);
+                    osc.stop(now + idx * 0.15 + 0.3);
+                });
+            } catch (e) {
+                console.error("Gagal memutar alarm otomatis", e);
+            }
+        }
+
+        // Event Listeners Audio
+        binauralPlayBtn.addEventListener('click', toggleBinauralBeats);
+        rainPlayBtn.addEventListener('click', toggleRainSound);
+        
+        musicVolume.addEventListener('input', (e) => {
+            const vol = parseFloat(e.target.value);
+            volVal.textContent = `${Math.round(vol * 100)}%`;
+            
+            // Terapkan perubahan volume langsung
+            if (isBinauralPlaying && binauralNodes) {
+                binauralNodes.gain.gain.setValueAtTime(vol * 0.25, getAudioContext().currentTime);
+            }
+            if (isRainPlaying && rainNodes) {
+                rainNodes.gain.gain.setValueAtTime(vol * 1.5, getAudioContext().currentTime);
+            }
+        });
+
+        testAlarmBtn.addEventListener('click', () => {
+            playSynthesizedAlarm();
+        });
+
+
+        // --- MANAJEMEN TABEL RIWAYAT ---
+        function renderHistoryTable() {
+            historyTableBody.innerHTML = '';
+            
+            const sessions = [...appData.sessions].reverse(); // Tampilkan yang terbaru dulu
+
+            if (sessions.length === 0) {
+                noHistoryMsg.classList.remove('hidden');
+                return;
+            } else {
+                noHistoryMsg.classList.add('hidden');
+            }
+
+            sessions.forEach(session => {
+                const dateObj = new Date(session.date);
+                const tglFormatted = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + 
+                                     ` (${dateObj.getHours().toString().padStart(2, '0')}:${dateObj.getMinutes().toString().padStart(2, '0')})`;
+                
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors";
+
+                // Badge tipe sesi
+                const isFokus = session.type === 'fokus';
+                const badgeColor = isFokus 
+                    ? "bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400" 
+                    : "bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400";
+                const badgeIcon = isFokus ? "brain" : "coffee";
+                const badgeLabel = isFokus ? "Fokus" : "Istirahat";
+
+                tr.innerHTML = `
+                    <td class="px-4 py-3.5 font-medium">${tglFormatted}</td>
+                    <td class="px-4 py-3.5 text-slate-600 dark:text-slate-300 font-semibold">${session.subject}</td>
+                    <td class="px-4 py-3.5">
+                        <span class="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium ${badgeColor}">
+                            <i data-lucide="${badgeIcon}" class="w-3.5 h-3.5"></i> ${badgeLabel}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3.5 text-right font-mono font-bold text-slate-900 dark:text-slate-200">${session.duration} m</td>
+                    <td class="px-4 py-3.5 text-center">
+                        <button class="text-red-500 hover:text-red-700 p-1.5 hover:bg-red-50 dark:hover:bg-red-950/30 rounded-lg transition-all" onclick="deleteSession('${session.id}')">
+                            <i data-lucide="trash" class="w-4 h-4"></i>
+                        </button>
+                    </td>
+                `;
+                historyTableBody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        // Hapus salah satu data sesi
+        window.deleteSession = function(id) {
+            if (confirm('Apakah kamu ingin menghapus log sesi ini?')) {
+                appData.sessions = appData.sessions.filter(s => s.id !== id);
+                saveDataToLocalStorage();
+                updateDashboardStats();
+                renderHistoryTable();
+                renderCharts();
+            }
+        }
+
+        // Bersihkan seluruh riwayat belajar
+        clearDataBtn.addEventListener('click', () => {
+            const confirmClear = confirm('⚠️ PERINGATAN: Tindakan ini akan menghapus semua riwayat belajar Anda secara permanen. Apakah Anda yakin?');
+            if (confirmClear) {
+                appData.sessions = [];
+                saveDataToLocalStorage();
+                updateDashboardStats();
+                renderHistoryTable();
+                renderCharts();
+                showNotification('Riwayat Bersih', 'Semua data riwayat belajar berhasil dihapus.', 'trash-2', 'red');
+            }
+        });
+
+
+        // --- GRAFIK & DIAGRAM VISUAL (CHART.JS) ---
+        function renderCharts() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? '#334155' : '#e2e8f0';
+            const labelColor = isDark ? '#94a3b8' : '#64748b';
+
+            // 1. DATA UNTUK GRAFIK MINGGUAN (7 Hari terakhir)
+            const daysLabel = [];
+            const minutesData = [];
+
+            for (let i = 6; i >= 0; i--) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                daysLabel.push(d.toLocaleDateString('id-ID', { weekday: 'short' }));
+                
+                // Cari total belajar di tanggal ini
+                const dayStr = d.toDateString();
+                const dayTotal = appData.sessions
+                    .filter(s => new Date(s.date).toDateString() === dayStr && s.type === 'fokus')
+                    .reduce((acc, s) => acc + s.duration, 0);
+                minutesData.push(dayTotal);
+            }
+
+            // Render/Update Weekly Study Bar Chart
+            if (weeklyChartInstance) {
+                weeklyChartInstance.destroy();
+            }
+            const ctxWeekly = document.getElementById('weeklyStudyChart').getContext('2d');
+            weeklyChartInstance = new Chart(ctxWeekly, {
+                type: 'bar',
+                data: {
+                    labels: daysLabel,
+                    datasets: [{
+                        label: 'Fokus Belajar (Menit)',
+                        data: minutesData,
+                        backgroundColor: 'rgba(59, 130, 246, 0.85)',
+                        hoverBackgroundColor: '#2563eb',
+                        borderRadius: 8,
+                        borderSkipped: false,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: labelColor }
+                        },
+                        y: {
+                            grid: { color: gridColor },
+                            ticks: { color: labelColor, stepSize: 30 }
+                        }
+                    }
+                }
+            });
+
+            // 2. DATA UNTUK DIAGRAM DISTRIBUSI MAPEL
+            // Hitung sesi terbanyak berdasar mata pelajaran
+            const subjectCounts = {};
+            appData.sessions
+                .filter(s => s.type === 'fokus')
+                .forEach(s => {
+                    subjectCounts[s.subject] = (subjectCounts[s.subject] || 0) + s.duration;
+                });
+
+            const subjects = Object.keys(subjectCounts);
+            const subjectDurations = Object.values(subjectCounts);
+            
+            const pieCanvas = document.getElementById('subjectPieChart');
+            const noDataPie = document.getElementById('noDataPie');
+
+            if (subjects.length === 0) {
+                pieCanvas.classList.add('hidden');
+                noDataPie.classList.remove('hidden');
+                if (subjectPieChartInstance) {
+                    subjectPieChartInstance.destroy();
+                    subjectPieChartInstance = null;
+                }
+            } else {
+                pieCanvas.classList.remove('hidden');
+                noDataPie.classList.add('hidden');
+
+                if (subjectPieChartInstance) {
+                    subjectPieChartInstance.destroy();
+                }
+
+                const ctxPie = pieCanvas.getContext('2d');
+                subjectPieChartInstance = new Chart(ctxPie, {
+                    type: 'doughnut',
+                    data: {
+                        labels: subjects,
+                        datasets: [{
+                            data: subjectDurations,
+                            backgroundColor: [
+                                '#3b82f6', // Biru
+                                '#10b981', // Hijau
+                                '#8b5cf6', // Ungu
+                                '#f59e0b', // Amber/Oranye
+                                '#ec4899', // Pink
+                                '#64748b'  // Abu-abu
+                            ],
+                            borderWidth: isDark ? 2 : 1,
+                            borderColor: isDark ? '#0f172a' : '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 12,
+                                    color: labelColor,
+                                    padding: 15,
+                                    font: { size: 10 }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+
+        // --- FITUR EXPORT LAPORAN KE PDF ---
+        exportPdfBtn.addEventListener('click', () => {
+            // Isi Data untuk Lembar Print Tersembunyi
+            document.getElementById('printName').textContent = appData.username;
+            document.getElementById('printDate').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            
+            const todayStr = new Date().toDateString();
+            const todayMinutes = appData.sessions
+                .filter(session => new Date(session.date).toDateString() === todayStr && session.type === 'fokus')
+                .reduce((total, session) => total + session.duration, 0);
+
+            document.getElementById('printToday').textContent = todayMinutes;
+            document.getElementById('printStreak').textContent = calculateStreak(appData.sessions);
+            document.getElementById('printTarget').textContent = appData.dailyTarget;
+
+            // Generate Baris Riwayat untuk Cetak
+            const printTableBody = document.getElementById('printHistoryTableBody');
+            printTableBody.innerHTML = '';
+
+            if (appData.sessions.length === 0) {
+                printTableBody.innerHTML = '<tr><td colspan="4" class="p-2 text-center border">Belum ada riwayat tercatat.</td></tr>';
+            } else {
+                [...appData.sessions].reverse().forEach(s => {
+                    const dateObj = new Date(s.date);
+                    const tgl = dateObj.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) + ` ${dateObj.getHours()}:${dateObj.getMinutes()}`;
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td class="p-2 border border-slate-300">${tgl}</td>
+                        <td class="p-2 border border-slate-300 font-bold">${s.subject}</td>
+                        <td class="p-2 border border-slate-300">${s.type === 'fokus' ? '💻 Fokus' : '☕ Istirahat'}</td>
+                        <td class="p-2 border border-slate-300 text-right">${s.duration} Menit</td>
+                    `;
+                    printTableBody.appendChild(row);
+                });
+            }
+
+            // Panggil fungsi print browser bawaan (yang bisa di-save as PDF)
+            window.print();
+        });
+
+    </script>
+</body>
+</html>
